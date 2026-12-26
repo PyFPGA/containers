@@ -5,7 +5,7 @@ from pathlib import Path
 import cocotb
 from cocotb.clock import Clock
 from cocotb.triggers import ClockCycles, RisingEdge
-from cocotb_tools.runner import get_runner
+from cocotb_tools.runner import get_results, get_runner
 
 HDL = Path(__file__).resolve().parent.parent / "hdl"
 
@@ -27,9 +27,12 @@ def test_counter(simulator="verilator"):
     build_dir = Path("/tmp") / f"cocotb_{simulator}"
     runner.build(sources=[HDL / "counter.sv"], hdl_toplevel="counter",
                  build_dir=build_dir, timescale=("1ns", "1ps"), always=True)
-    runner.test(hdl_toplevel="counter", test_module="test_counter",
-                test_dir=Path(__file__).parent, build_dir=build_dir,
-                results_xml=build_dir / "results.xml")
+    results = runner.test(hdl_toplevel="counter", test_module="test_counter",
+                          test_dir=Path(__file__).parent, build_dir=build_dir,
+                          results_xml=build_dir / "results.xml")
+    # Outside pytest, the runner does not fail when a cocotb test fails
+    total, failed = get_results(results)
+    assert total > 0 and failed == 0, f"{failed} of {total} tests failed"
 
 
 if __name__ == "__main__":

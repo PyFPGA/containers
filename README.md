@@ -27,7 +27,7 @@ Below is a list of the available containers and their included tools.
   * `nextpnr-icestorm`: for Lattice iCe40 FPGAs ([icestrom](https://github.com/YosysHQ/icestorm))
   * `nextpnr-trellis`: for Lattice ecp5 FPGAs ([trellis](https://github.com/YosysHQ/prjtrellis))
 
-In the CI pipeline, the Dockerfile is used to build a Docker image, which is then pushed to the GitHub Container Registry.
+The CI pipeline builds and tests each image. From `main` (after a merge, and weekly to pick up the latest sources of each tool), the images that pass are pushed to the GitHub Container Registry.
 From there, it can be pulled and run as a container whenever needed.
 
 ```bash
