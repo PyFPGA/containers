@@ -27,4 +27,8 @@ $DOCKER verible-verilog-lint hdl/counter.sv
 $DOCKER svlint --version
 $DOCKER svlint hdl/counter.sv
 
+$DOCKER vsg --version
+# Style violations are fine here, only check that the file is analyzed
+$DOCKER vsg -f hdl/counter.vhdl | grep "Total Rules Checked"
+
 echo "Test passed"

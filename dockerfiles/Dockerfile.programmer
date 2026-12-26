@@ -1,0 +1,48 @@
+# https://github.com/trabucayre/openFPGALoader
+
+FROM ubuntu:latest AS builder
+
+WORKDIR /tmp
+
+ENV DEBIAN_FRONTEND=noninteractive
+
+RUN apt-get update -qq
+
+RUN apt-get install -y --no-install-recommends \
+    ca-certificates \
+    git
+
+#
+# openFPGALoader
+#
+
+RUN apt-get install -y --no-install-recommends \
+    build-essential \
+    cmake \
+    gzip \
+    libftdi1-dev \
+    libhidapi-dev \
+    libudev-dev \
+    pkg-config \
+    zlib1g-dev
+
+RUN git clone --depth 1 https://github.com/trabucayre/openFPGALoader
+RUN cd openFPGALoader \
+ && cmake -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr/local \
+ && cmake --build build -j$(nproc) \
+ && cmake --install build --strip
+
+#------------------------------------------------------------------------------
+
+FROM ubuntu:latest AS runtime
+
+RUN apt-get update -qq && apt-get install -y --no-install-recommends \
+    libftdi1-2 \
+    libhidapi-libusb0 \
+    libudev1 \
+    libusb-1.0-0 \
+    zlib1g \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY --from=builder /usr/local/bin   /usr/local/bin
+COPY --from=builder /usr/local/share /usr/local/share

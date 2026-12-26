@@ -96,6 +96,17 @@ RUN apt-get install -y --no-install-recommends \
 RUN cargo install --root /usr/local --git https://github.com/dalance/svlint.git svlint
 
 #
+# VSG (https://github.com/jeremiah-c-leary/vhdl-style-guide)
+#
+
+RUN apt-get install -y --no-install-recommends \
+    python3 \
+    python3-venv
+
+RUN python3 -m venv /opt/venv && /opt/venv/bin/pip install --no-cache-dir vsg \
+ && ln -s /opt/venv/bin/vsg /usr/local/bin/vsg
+
+#
 # Optimization and clean-up
 #
 
@@ -111,8 +122,13 @@ RUN find /usr/local/lib -name "*.a" -delete \
 
 FROM ubuntu:latest AS runtime
 
+RUN apt-get update -qq && apt-get install -y --no-install-recommends \
+    python3 \
+    && rm -rf /var/lib/apt/lists/*
+
 COPY --from=builder /usr/local/bin   /usr/local/bin
 COPY --from=builder /usr/local/lib   /usr/local/lib
 COPY --from=builder /usr/local/share /usr/local/share
+COPY --from=builder /opt/venv /opt/venv
 
 RUN ldconfig

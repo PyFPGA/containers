@@ -38,6 +38,8 @@ jobs:
             test: ./nextpnr.sh nextpnr-icestorm
           - name: nextpnr-trellis
             test: ./nextpnr.sh nextpnr-trellis
+          - name: programmer
+            test: ./programmer.sh
     steps:
     - uses: actions/checkout@v7
     - name: Build

@@ -11,6 +11,7 @@ Below is a list of the available containers and their included tools.
   * [svlint](https://github.com/dalance/svlint)
   * [Verible](https://github.com/chipsalliance/verible)
   * [Surelog](https://github.com/chipsalliance/Surelog)
+  * [VSG](https://github.com/jeremiah-c-leary/vhdl-style-guide)
 * `synthesis`: tools for logic synthesis
   * [GHDL](https://github.com/ghdl/ghdl)
   * [Yosys](https://github.com/YosysHQ/yosys) (now including [sv-elab](https://github.com/povik/sv-elab))
@@ -25,6 +26,8 @@ Below is a list of the available containers and their included tools.
   * `nextpnr-apicula`: for gowin FPGAs ([apicula](https://github.com/yosyshq/apicula))
   * `nextpnr-icestorm`: for Lattice iCe40 FPGAs ([icestorm](https://github.com/YosysHQ/icestorm))
   * `nextpnr-trellis`: for Lattice ecp5 FPGAs ([trellis](https://github.com/YosysHQ/prjtrellis))
+* `programmer`: bitstream download to the boards
+  * [openFPGALoader](https://github.com/trabucayre/openFPGALoader)
 
 The CI pipeline builds and tests each image. From `main` (after a merge, and weekly to pick up the latest sources of each tool), the images that pass are pushed to the GitHub Container Registry.
 From there, it can be pulled and run as a container whenever needed.
@@ -44,12 +47,13 @@ Notes:
 
 | Image | Executables (in `/usr/local/bin` unless stated) |
 |---|---|
-| `langutils` | `vhd2vl`, `sv2v`, `slang`, `slang-tidy`, `surelog`, `svlint`, `verible-verilog-*` (`syntax`, `lint`, `format`, `ls`, `preprocessor`, ...) |
+| `langutils` | `vhd2vl`, `sv2v`, `slang`, `slang-tidy`, `surelog`, `svlint`, `vsg`, `verible-verilog-*` (`syntax`, `lint`, `format`, `ls`, `preprocessor`, ...) |
 | `synthesis` | `ghdl`, `yosys` (with `plugin -i ghdl` and `read_slang`), `sby`, `yices-smt2`, `z3` (in `/usr/bin`) |
 | `simulation` | `ghdl`, `iverilog`, `vvp`, `verilator`, `verilator_coverage`, `python3` with `cocotb`, `cocotbext-axi`, `pytest` (with `pytest-xdist`), `wavedrom` |
 | `nextpnr-icestorm` | `nextpnr-ice40`, `icepack`, `iceunpack`, `icetime`, `icepll`, `icebram`, `icemulti`, `iceprog`, `icebox_*` |
 | `nextpnr-trellis` | `nextpnr-ecp5`, `ecppack`, `ecpunpack`, `ecppll`, `ecpbram`, `ecpmulti` |
 | `nextpnr-apicula` | `nextpnr-himbaechel` (gowin uarch), `gowin_pack`, `gowin_unpack`, `gowin_pll` (apycula, Python) |
+| `programmer` | `openFPGALoader` |
 
 ## Examples
 
@@ -66,6 +70,7 @@ $RUN/langutils sv2v top.sv --write=top.v            # SystemVerilog to Verilog
 $RUN/langutils vhd2vl top.vhdl top.v                # VHDL to Verilog
 $RUN/langutils slang top.sv --lint-only             # SystemVerilog lint
 $RUN/langutils verible-verilog-lint top.sv
+$RUN/langutils vsg -f top.vhdl                      # VHDL style check (--fix to correct it)
 ```
 
 Synthesis:
@@ -109,6 +114,18 @@ $RUN/synthesis yosys -p 'read_verilog -sv top.sv; synth_gowin -top top -json top
 $RUN/nextpnr-apicula nextpnr-himbaechel --device GW1NR-LV9QN88PC6/I5 --vopt family=GW1N-9C \
   --vopt cst=top.cst --json top.json --write top_pnr.json
 $RUN/nextpnr-apicula gowin_pack -d GW1N-9C -o top.fs top_pnr.json
+```
+
+Programming (Linux hosts, with the board already connected):
+
+```bash
+# It runs as root and with access to the USB devices
+PROG="docker run --rm --device /dev/bus/usb -v $PWD:$PWD -w $PWD ghcr.io/pyfpga/programmer"
+
+$PROG openFPGALoader --list-boards
+$PROG openFPGALoader -b ice40_generic top.bin    # iCEstick (writes the SPI flash)
+$PROG openFPGALoader -b orangeCrab top.bit       # OrangeCrab (DFU, in bootloader mode)
+$PROG openFPGALoader -b tangnano9k top.fs        # Tang Nano 9K (SRAM, add -f for flash)
 ```
 
 Working examples of every tool (with HDL sources and constraint files) are in [tests](tests).
