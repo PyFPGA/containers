@@ -30,6 +30,8 @@ if selected nextpnr-icestorm; then
     --json results/ice40.json --asc results/ice40.asc
   $RUN/nextpnr-icestorm icepack results/ice40.asc results/ice40.bin
   test -s results/ice40.bin
+  $RUN/nextpnr-icestorm icebox_vlog results/ice40.asc > results/ice40.v
+  test -s results/ice40.v
 fi
 
 if selected nextpnr-trellis; then
