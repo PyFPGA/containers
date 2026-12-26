@@ -49,31 +49,6 @@ RUN cd ghdl-yosys-plugin && git submodule update --init --depth 1 \
  && make -j$(nproc) && make install
 
 #
-# Synlig (https://github.com/chipsalliance/synlig)
-#
-
-RUN apt-get install -y --no-install-recommends \
-    bison \
-    build-essential \
-    cmake \
-    default-jre \
-    flex \
-    libffi-dev \
-    libreadline-dev \
-    pkg-config \
-    python3 \
-    python3-orderedmultidict \
-    tcl-dev
-
-RUN git clone --depth 1 https://github.com/chipsalliance/synlig
-RUN cd synlig \
- && git submodule update --init --depth 1 --recursive third_party/surelog \
- && git submodule update --init --depth 1 --recursive third_party/yosys \
- && find third_party -name "CMakeLists.txt" -exec sed -i -E 's/cmake_minimum_required\s*\([^)]+\)/cmake_minimum_required(VERSION 3.5)/gI' {} + \
- && sed -i '1s/^/#include <cstdint>\n/' third_party/yosys/libs/json11/json11.cpp \
- && make install -j$(nproc)
-
-#
 # SymbiYosys (https://github.com/YosysHQ/sby)
 #
 
@@ -115,11 +90,8 @@ FROM ubuntu:latest AS runtime
 RUN apt-get update -qq \
     && GNAT=$(apt-cache depends gnat | sed -n 's/.*Depends: gnat-\([0-9]*\)$/\1/p') \
     && apt-get install -y --no-install-recommends \
-    libffi8 \
     libgmp10 \
     "libgnat-$GNAT" \
-    libreadline8t64 \
-    libtcl8.6 \
     python3 \
     python3-click \
     z3 \

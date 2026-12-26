@@ -20,7 +20,7 @@ check() {
 }
 
 check langutils vhd2vl sv2v slang surelog verible-verilog-syntax svlint
-check synthesis ghdl yosys synlig yices-smt2
+check synthesis ghdl yosys yices-smt2
 check simulation ghdl iverilog verilator_bin
 check nextpnr-icestorm nextpnr-ice40 icepack
 check nextpnr-trellis nextpnr-ecp5 ecppack
