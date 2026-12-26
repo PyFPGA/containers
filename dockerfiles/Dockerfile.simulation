@@ -69,6 +69,7 @@ RUN python3 -m venv /opt/venv && /opt/venv/bin/pip install --no-cache-dir \
     cocotb \
     cocotbext-axi \
     pytest \
+    pytest-xdist \
     wavedrom
 
 #

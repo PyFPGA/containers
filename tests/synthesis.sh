@@ -10,6 +10,9 @@ $DOCKER ghdl --version
 $DOCKER yosys -m ghdl -V
 $DOCKER yosys -V
 $DOCKER synlig -V
+$DOCKER sby --version
+$DOCKER yices-smt2 --version
+$DOCKER z3 --version
 
 $DOCKER ghdl synth --workdir=results hdl/counter.vhdl -e counter > results/ghdl.vhdl
 $DOCKER ghdl synth --workdir=results --out=verilog hdl/counter.vhdl -e counter > results/ghdl.v

@@ -16,6 +16,7 @@ Below is a list of the available containers and their included tools.
   * [Yosys](https://github.com/YosysHQ/yosys) (now including [sv-elab](https://github.com/povik/sv-elab))
   * [ghdl-yosys-plugin](https://github.com/ghdl/ghdl-yosys-plugin)
   * [synlig](https://github.com/chipsalliance/synlig)
+  * [SymbiYosys](https://github.com/YosysHQ/sby), with the [Yices 2](https://github.com/SRI-CSL/yices2) and [Z3](https://github.com/Z3Prover/z3) solvers
 * `simulation`: tools for simulation
   * [GHDL](https://github.com/ghdl/ghdl)
   * [iVerilog](https://github.com/steveicarus/iverilog)
@@ -45,8 +46,8 @@ Notes:
 | Image | Executables (in `/usr/local/bin` unless stated) |
 |---|---|
 | `langutils` | `vhd2vl`, `sv2v`, `slang`, `slang-tidy`, `surelog`, `svlint`, `verible-verilog-*` (`syntax`, `lint`, `format`, `ls`, `preprocessor`, ...) |
-| `synthesis` | `ghdl`, `yosys` (with `plugin -i ghdl` and `read_slang`), `synlig` |
-| `simulation` | `ghdl`, `iverilog`, `vvp`, `verilator`, `verilator_coverage`, `python3` with `cocotb`, `cocotbext-axi`, `pytest`, `wavedrom` |
+| `synthesis` | `ghdl`, `yosys` (with `plugin -i ghdl` and `read_slang`), `synlig`, `sby`, `yices-smt2`, `z3` (in `/usr/bin`) |
+| `simulation` | `ghdl`, `iverilog`, `vvp`, `verilator`, `verilator_coverage`, `python3` with `cocotb`, `cocotbext-axi`, `pytest` (with `pytest-xdist`), `wavedrom` |
 | `nextpnr-icestorm` | `nextpnr-ice40`, `icepack`, `iceunpack`, `icetime`, `icepll`, `icebram`, `icemulti`, `iceprog`, `icebox_*` |
 | `nextpnr-trellis` | `nextpnr-ecp5`, `ecppack`, `ecpunpack`, `ecppll`, `ecpbram`, `ecpmulti` |
 | `nextpnr-apicula` | `nextpnr-himbaechel` (gowin uarch), `gowin_pack`, `gowin_unpack`, `gowin_pll` (apycula, Python) |
