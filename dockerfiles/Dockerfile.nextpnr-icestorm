@@ -60,6 +60,7 @@ RUN apt-get update -qq \
     "libboost-program-options$BOOST.0" \
     "libboost-thread$BOOST.0" \
     libftdi1 \
+    python3 \
     "libpython$PYTHON" \
     && rm -rf /var/lib/apt/lists/*
 

@@ -9,7 +9,9 @@ mkdir -p results
 $DOCKER ghdl --version
 $DOCKER yosys -m ghdl -V
 $DOCKER yosys -V
-$DOCKER synlig -V
+$DOCKER sby --version
+$DOCKER yices-smt2 --version
+$DOCKER z3 --version
 
 $DOCKER ghdl synth --workdir=results hdl/counter.vhdl -e counter > results/ghdl.vhdl
 $DOCKER ghdl synth --workdir=results --out=verilog hdl/counter.vhdl -e counter > results/ghdl.v
@@ -31,10 +33,6 @@ read_slang hdl/counter.sv -top counter
 write_verilog -noattr results/yosys-slang.v
 '
 
-$DOCKER synlig -Q -p '
-read_systemverilog hdl/counter.sv
-hierarchy -top counter
-write_verilog -noattr results/synlig.v
-'
+$DOCKER sby -f --prefix results/formal hdl/formal.sby
 
-rm -fr slpp_all
+echo "Test passed"

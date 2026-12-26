@@ -1,39 +1,60 @@
-name: Deploy Docker Images
+name: Build, test and deploy Docker images
 
 on:
-  push:
+  pull_request:
     paths:
-      - 'dockerfiles/Dockerfile.langutils'
-      - 'dockerfiles/Dockerfile.synthesis'
-      - 'dockerfiles/Dockerfile.simulation'
-      - 'dockerfiles/Dockerfile.nextpnr-apicula'
-      - 'dockerfiles/Dockerfile.nextpnr-icestorm'
-      - 'dockerfiles/Dockerfile.nextpnr-trellis'
+      - 'dockerfiles/**'
+      - 'tests/**'
+      - '.github/workflows/deploy.yml'
+  push:
+    branches:
+      - main
+    paths:
+      - 'dockerfiles/**'
   schedule:
     - cron: '0 21 * * 5'
+  workflow_dispatch:
 
 jobs:
-  deploy:
+  image:
+    name: ${{ matrix.name }}
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
     strategy:
       fail-fast: false
       matrix:
-        name:
-          - langutils
-          - synthesis
-          - simulation
-          - nextpnr-apicula
-          - nextpnr-icestorm
-          - nextpnr-trellis
+        include:
+          - name: langutils
+            test: ./langutils.sh
+          - name: synthesis
+            test: ./synthesis.sh
+          - name: simulation
+            test: ./simulation.sh
+          - name: nextpnr-apicula
+            test: ./nextpnr.sh nextpnr-apicula
+          - name: nextpnr-icestorm
+            test: ./nextpnr.sh nextpnr-icestorm
+          - name: nextpnr-trellis
+            test: ./nextpnr.sh nextpnr-trellis
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v7
+    - name: Build
+      run: docker build -f dockerfiles/Dockerfile.${{ matrix.name }} -t ghcr.io/pyfpga/${{ matrix.name }} .
+    - name: Check libraries
+      working-directory: tests
+      run: bash ./checklibs.sh ${{ matrix.name }}
+    - name: Test
+      working-directory: tests
+      run: bash ${{ matrix.test }}
     - name: Login to GitHub Container Registry
-      uses: docker/login-action@v3
+      if: github.ref == 'refs/heads/main'
+      uses: docker/login-action@v4
       with:
         registry: ghcr.io
         username: ${{ github.actor }}
         password: ${{ secrets.GITHUB_TOKEN }}
-    - name: Build Docker image for ${{ matrix.name }}
-      run: docker build -f dockerfiles/Dockerfile.${{ matrix.name }} -t ghcr.io/pyfpga/${{ matrix.name }} .
-    - name: Push Docker image for ${{ matrix.name }}
+    - name: Push
+      if: github.ref == 'refs/heads/main'
       run: docker push ghcr.io/pyfpga/${{ matrix.name }}

@@ -15,7 +15,7 @@ Below is a list of the available containers and their included tools.
   * [GHDL](https://github.com/ghdl/ghdl)
   * [Yosys](https://github.com/YosysHQ/yosys) (now including [sv-elab](https://github.com/povik/sv-elab))
   * [ghdl-yosys-plugin](https://github.com/ghdl/ghdl-yosys-plugin)
-  * [synlig](https://github.com/chipsalliance/synlig)
+  * [SymbiYosys](https://github.com/YosysHQ/sby), with the [Yices 2](https://github.com/SRI-CSL/yices2) and [Z3](https://github.com/Z3Prover/z3) solvers
 * `simulation`: tools for simulation
   * [GHDL](https://github.com/ghdl/ghdl)
   * [iVerilog](https://github.com/steveicarus/iverilog)
@@ -23,10 +23,10 @@ Below is a list of the available containers and their included tools.
   * [cocotb](https://github.com/cocotb/cocotb)
 * [nextpnr](https://github.com/YosysHQ/nextpnr) based containers: place and route + bitstream manipulation
   * `nextpnr-apicula`: for gowin FPGAs ([apicula](https://github.com/yosyshq/apicula))
-  * `nextpnr-icestorm`: for Lattice iCe40 FPGAs ([icestrom](https://github.com/YosysHQ/icestorm))
+  * `nextpnr-icestorm`: for Lattice iCe40 FPGAs ([icestorm](https://github.com/YosysHQ/icestorm))
   * `nextpnr-trellis`: for Lattice ecp5 FPGAs ([trellis](https://github.com/YosysHQ/prjtrellis))
 
-In the CI pipeline, the Dockerfile is used to build a Docker image, which is then pushed to the GitHub Container Registry.
+The CI pipeline builds and tests each image. From `main` (after a merge, and weekly to pick up the latest sources of each tool), the images that pass are pushed to the GitHub Container Registry.
 From there, it can be pulled and run as a container whenever needed.
 
 ```bash
@@ -45,8 +45,8 @@ Notes:
 | Image | Executables (in `/usr/local/bin` unless stated) |
 |---|---|
 | `langutils` | `vhd2vl`, `sv2v`, `slang`, `slang-tidy`, `surelog`, `svlint`, `verible-verilog-*` (`syntax`, `lint`, `format`, `ls`, `preprocessor`, ...) |
-| `synthesis` | `ghdl`, `yosys` (with `plugin -i ghdl` and `read_slang`), `synlig` |
-| `simulation` | `ghdl`, `iverilog`, `vvp`, `verilator`, `verilator_coverage`, `python3` with `cocotb`, `cocotbext-axi`, `pytest`, `wavedrom` |
+| `synthesis` | `ghdl`, `yosys` (with `plugin -i ghdl` and `read_slang`), `sby`, `yices-smt2`, `z3` (in `/usr/bin`) |
+| `simulation` | `ghdl`, `iverilog`, `vvp`, `verilator`, `verilator_coverage`, `python3` with `cocotb`, `cocotbext-axi`, `pytest` (with `pytest-xdist`), `wavedrom` |
 | `nextpnr-icestorm` | `nextpnr-ice40`, `icepack`, `iceunpack`, `icetime`, `icepll`, `icebram`, `icemulti`, `iceprog`, `icebox_*` |
 | `nextpnr-trellis` | `nextpnr-ecp5`, `ecppack`, `ecpunpack`, `ecppll`, `ecpbram`, `ecpmulti` |
 | `nextpnr-apicula` | `nextpnr-himbaechel` (gowin uarch), `gowin_pack`, `gowin_unpack`, `gowin_pll` (apycula, Python) |
@@ -75,6 +75,12 @@ $RUN/synthesis yosys -p 'read_verilog -sv top.sv; synth -top top'
 $RUN/synthesis yosys -p 'read_slang top.sv -top top; synth -top top'
 $RUN/synthesis yosys -p 'plugin -i ghdl; ghdl top.vhdl -e top; synth -top top'
 $RUN/synthesis ghdl synth --out=verilog top.vhdl -e top > top.v
+```
+
+Formal verification:
+
+```bash
+$RUN/synthesis sby -f top.sby    # see tests/hdl/formal.sby (Yices and Z3)
 ```
 
 Simulation:
