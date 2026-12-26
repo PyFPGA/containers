@@ -1,0 +1,18 @@
+[tasks]
+yices
+z3
+
+[options]
+mode prove
+depth 12
+
+[engines]
+yices: smtbmc yices
+z3: smtbmc z3
+
+[script]
+read -formal formal.sv
+prep -top formal
+
+[files]
+hdl/formal.sv

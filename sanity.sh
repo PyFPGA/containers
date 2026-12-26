@@ -12,4 +12,5 @@ cd tests
 bash langutils.sh
 bash simulation.sh
 bash synthesis.sh
+bash nextpnr.sh
 bash checklibs.sh

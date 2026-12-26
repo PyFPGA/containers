@@ -23,7 +23,7 @@ Below is a list of the available containers and their included tools.
   * [cocotb](https://github.com/cocotb/cocotb)
 * [nextpnr](https://github.com/YosysHQ/nextpnr) based containers: place and route + bitstream manipulation
   * `nextpnr-apicula`: for gowin FPGAs ([apicula](https://github.com/yosyshq/apicula))
-  * `nextpnr-icestorm`: for Lattice iCe40 FPGAs ([icestrom](https://github.com/YosysHQ/icestorm))
+  * `nextpnr-icestorm`: for Lattice iCe40 FPGAs ([icestorm](https://github.com/YosysHQ/icestorm))
   * `nextpnr-trellis`: for Lattice ecp5 FPGAs ([trellis](https://github.com/YosysHQ/prjtrellis))
 
 The CI pipeline builds and tests each image. From `main` (after a merge, and weekly to pick up the latest sources of each tool), the images that pass are pushed to the GitHub Container Registry.
@@ -75,6 +75,12 @@ $RUN/synthesis yosys -p 'read_verilog -sv top.sv; synth -top top'
 $RUN/synthesis yosys -p 'read_slang top.sv -top top; synth -top top'
 $RUN/synthesis yosys -p 'plugin -i ghdl; ghdl top.vhdl -e top; synth -top top'
 $RUN/synthesis ghdl synth --out=verilog top.vhdl -e top > top.v
+```
+
+Formal verification:
+
+```bash
+$RUN/synthesis sby -f top.sby    # see tests/hdl/formal.sby (Yices and Z3)
 ```
 
 Simulation:

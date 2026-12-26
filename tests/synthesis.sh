@@ -32,3 +32,7 @@ $DOCKER yosys -Q -p '
 read_slang hdl/counter.sv -top counter
 write_verilog -noattr results/yosys-slang.v
 '
+
+$DOCKER sby -f --prefix results/formal hdl/formal.sby
+
+echo "Test passed"
