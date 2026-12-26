@@ -13,4 +13,5 @@ bash langutils.sh
 bash simulation.sh
 bash synthesis.sh
 bash nextpnr.sh
+bash programmer.sh
 bash checklibs.sh

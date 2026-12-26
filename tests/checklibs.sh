@@ -25,6 +25,7 @@ check simulation ghdl iverilog verilator_bin
 check nextpnr-icestorm nextpnr-ice40 icepack
 check nextpnr-trellis nextpnr-ecp5 ecppack
 check nextpnr-apicula nextpnr-himbaechel
+check programmer openFPGALoader
 
 if [ ${#FAILED[@]} -gt 0 ]; then
   echo "Test failed:"
